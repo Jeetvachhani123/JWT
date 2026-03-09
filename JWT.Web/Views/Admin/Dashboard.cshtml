@@ -1,0 +1,123 @@
+@using Newtonsoft.Json.Linq
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var currentUser = ViewBag.CurrentUser as JWT.Web.Models.CurrentUser;
+    var dashboard = ViewBag.Dashboard as JObject;
+}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p class="text-muted">Welcome back, @(currentUser?.FullName ?? "Admin")!</p>
+        </div>
+        <span class="badge bg-danger fs-6">Administrator</span>
+    </div>
+    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage as string))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> @ViewBag.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @{
+        int GetIntValue(JObject? obj, params string[] propertyNames)
+        {
+            if (obj == null) return 0;
+            foreach (var propName in propertyNames)
+            {
+                var token = obj[propName];
+                if (token != null && token.Type != JTokenType.Null)
+                {
+                    try
+                    {
+                        return token.Value<int>();
+                    }
+                    catch
+                    {
+                    }
+                }
+            }
+            return 0;
+        }
+        var totalUsers = GetIntValue(dashboard, "totalUsers", "TotalUsers", "usersCount", "UsersCount");
+        var totalClasses = GetIntValue(dashboard, "totalClasses", "TotalClasses", "classesCount", "ClassesCount");
+        var totalSubjects = GetIntValue(dashboard, "totalSubjects", "TotalSubjects", "subjectsCount", "SubjectsCount");
+        var totalExams = GetIntValue(dashboard, "totalExams", "TotalExams", "examsCount", "ExamsCount");
+    }
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h3 class="text-primary mb-2">@totalUsers</h3>
+                    <p class="text-muted mb-0">Total Users</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h3 class="text-success mb-2">@totalClasses</h3>
+                    <p class="text-muted mb-0">Total Classes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h3 class="text-info mb-2">@totalSubjects</h3>
+                    <p class="text-muted mb-0">Total Subjects</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h3 class="text-warning mb-2">@totalExams</h3>
+                    <p class="text-muted mb-0">Total Exams</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-controller="Admin" asp-action="Users" class="btn btn-outline-primary">
+                            <i class="bi bi-people"></i> Manage Users
+                        </a>
+                        <a asp-controller="Admin" asp-action="Classes" class="btn btn-outline-success">
+                            <i class="bi bi-building"></i> Manage Classes
+                        </a>
+                        <a asp-controller="Admin" asp-action="Subjects" class="btn btn-outline-warning">
+                            <i class="bi bi-book"></i> Manage Subjects
+                        </a>
+                        <a asp-controller="Exams" asp-action="Index" class="btn btn-outline-info">
+                            <i class="bi bi-file-text"></i> View All Exams
+                        </a>
+                        <a asp-controller="Exams" asp-action="Create" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Create New Exam
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Welcome</h5>
+                </div>
+                <div class="card-body">
+                    <h5>Welcome Back, @(currentUser?.FullName ?? "Admin")!</h5>
+                    <p class="text-muted">You have full administrative access to the exam management system. Use the quick actions panel to manage users, classes, subjects, and exams efficiently.</p>
+                    <div class="alert alert-info mb-0">
+                        <strong>Pro Tip:</strong> Regularly review exam results and user activities to maintain the quality of your educational platform.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

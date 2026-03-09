@@ -1,0 +1,81 @@
+@model IEnumerable<JWT.Web.Models.Results.ResultViewModel>
+@{
+    ViewData["Title"] = "My Results";
+}
+<div class="container-fluid mt-4 animate-fadeIn">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-2"><i class="fas fa-chart-bar text-success"></i> My Results</h1>
+            <p class="text-muted mb-0">View all your exam results</p>
+        </div>
+        <a asp-controller="Exams" asp-action="Active" class="btn btn-primary">
+            <i class="fas fa-file-alt"></i> Active Exams
+        </a>
+    </div>
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4">
+            @foreach (var result in Model)
+            {
+                <div class="col-md-6">
+                    <div class="result-card @(result.IsPassed ? "passed" : "failed")">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="mb-1">@result.ExamTitle</h5>
+                                <small><i class="fas fa-calendar"></i> Submitted: @result.AttemptedAt.ToString("MMM dd, yyyy hh:mm tt")</small>
+                            </div>
+                            <span class="badge @(result.IsPassed ? "bg-success" : "bg-danger")" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                                @(result.IsPassed ? "PASSED" : "FAILED")
+                            </span>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <div class="text-center p-3 bg-white bg-opacity-25 rounded">
+                                    <div style="font-size: 2.5rem; font-weight: 800;">@result.ObtainedMarks</div>
+                                    <small>Marks Obtained</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center p-3 bg-white bg-opacity-25 rounded">
+                                    <div style="font-size: 2.5rem; font-weight: 800;">@string.Format("{0:F1}%", result.Percentage)</div>
+                                    <small>Percentage</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-3 border-top border-white border-opacity-25">
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <small class="d-block text-center">
+                                        <i class="fas fa-star"></i><br />
+                                        <strong>@result.TotalMarks</strong><br />
+                                        Total Marks
+                                    </small>
+                                </div>
+                                <div class="col-6">
+                                    <small class="d-block text-center">
+                                        <i class="fas fa-award"></i><br />
+                                        <strong>@result.Grade</strong><br />
+                                        Grade
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-clipboard-list" style="font-size: 5rem; color: var(--gray-300);"></i>
+            </div>
+            <h3 class="text-muted">No Results Yet</h3>
+            <p class="text-muted mb-4">Complete some exams to see your results here</p>
+            <a asp-controller="Exams" asp-action="Active" class="btn btn-primary">
+                <i class="fas fa-file-alt"></i> Browse Active Exams
+            </a>
+        </div>
+    }
+</div>

@@ -1,0 +1,148 @@
+@{
+    ViewData["Title"] = "Home - Exam Management System";
+}
+<div class="hero-section animate-fadeIn">
+    <div class="container">
+        <h1 class="display-3 mb-4">
+            <i class="fas fa-graduation-cap"></i> Exam Management System
+        </h1>
+        <p class="lead mb-4">
+            A comprehensive platform for managing student exams, results, and academic performance
+        </p>
+        <div class="d-flex gap-3 justify-content-center">
+            <a asp-controller="Account" asp-action="Login" class="btn btn-lg btn-outline-primary" style="color: black; border-color: black;">
+                <i class="fas fa-sign-in-alt"></i> Get Started
+            </a>
+            <a asp-controller="Exams" asp-action="Active" class="btn btn-lg btn-outline-primary" style="color: cadetblue; border-color: cadetblue;">
+                <i class="fas fa-book-open"></i> Browse Exams
+            </a>
+        </div>
+    </div>
+</div>
+<div class="container mb-5">
+    <h2 class="text-center mb-5">Why Choose Our Platform?</h2>
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3 animate-fadeInUp">
+            <div class="card h-100 text-center border-0">
+                <div class="card-body">
+                    <div class="feature-icon mx-auto mb-3">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <h5 class="card-title">Student Portal</h5>
+                    <p class="card-text text-muted">
+                        Access exams, submit answers, and track your academic progress in real-time
+                    </p>
+                    <a asp-controller="Exams" asp-action="Active" class="btn btn-primary btn-sm">
+                        Explore <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3 animate-fadeInUp" style="animation-delay: 0.1s;">
+            <div class="card h-100 text-center border-0">
+                <div class="card-body">
+                    <div class="feature-icon mx-auto mb-3" style="background: var(--gradient-success);">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h5 class="card-title">Secure Authentication</h5>
+                    <p class="card-text text-muted">
+                        Industry-standard JWT authentication ensures your data stays protected
+                    </p>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-success btn-sm">
+                        Login Now <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3 animate-fadeInUp" style="animation-delay: 0.2s;">
+            <div class="card h-100 text-center border-0">
+                <div class="card-body">
+                    <div class="feature-icon mx-auto mb-3" style="background: var(--gradient-warning);">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <h5 class="card-title">Easy Exam Management</h5>
+                    <p class="card-text text-muted">
+                        Create, schedule, and manage exams with detailed grading options
+                    </p>
+                    <a asp-controller="Exams" asp-action="Index" class="btn btn-warning btn-sm">
+                        View Exams <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3 animate-fadeInUp" style="animation-delay: 0.3s;">
+            <div class="card h-100 text-center border-0">
+                <div class="card-body">
+                    <div class="feature-icon mx-auto mb-3" style="background: var(--gradient-info);">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h5 class="card-title">Performance Analytics</h5>
+                    <p class="card-text text-muted">
+                        Track student performance with detailed analytics and grade reports
+                    </p>
+                    <a asp-controller="Exams" asp-action="MyResults" class="btn btn-info btn-sm">
+                        View Results <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container mb-5">
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="stat-card stat-primary text-center">
+                <div class="stat-icon mx-auto" style="background: var(--gradient-primary);">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-value">1000+</div>
+                <div class="stat-label">Active Users</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-success text-center">
+                <div class="stat-icon mx-auto" style="background: var(--gradient-success);">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="stat-value">500+</div>
+                <div class="stat-label">Exams Created</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-warning text-center">
+                <div class="stat-icon mx-auto" style="background: var(--gradient-warning);">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-value">5000+</div>
+                <div class="stat-label">Results Submitted</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-info text-center">
+                <div class="stat-icon mx-auto" style="background: var(--gradient-info);">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="stat-value">95%</div>
+                <div class="stat-label">Success Rate</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container mb-5">
+    <div class="card card-gradient-primary text-center border-0">
+        <div class="card-body p-5">
+            <h2 class="mb-3">Ready to Get Started?</h2>
+            <p class="lead mb-4">
+                Join thousands of students and educators already using our platform
+            </p>
+            <div class="d-flex gap-3 justify-content-center">
+                <a asp-controller="Account" asp-action="Register" class="btn btn-lg btn-light">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-lg btn-outline-primary" style="color: white; border-color: white;">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

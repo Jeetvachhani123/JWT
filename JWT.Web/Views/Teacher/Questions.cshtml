@@ -1,0 +1,107 @@
+@using Newtonsoft.Json.Linq
+@{
+    ViewData["Title"] = "My Questions";
+    var currentUser = ViewBag.CurrentUser as JWT.Web.Models.CurrentUser;
+    var questions = ViewBag.Questions as JArray;
+}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>My Questions</h1>
+        <a asp-controller="Teacher" asp-action="Dashboard" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage as string))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> @ViewBag.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (questions != null && questions.Count > 0)
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-question-circle"></i> All Questions</h5>
+                <span class="badge bg-light text-dark">Total: @questions.Count</span>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 5%;">#</th>
+                                <th style="width: 40%;">Question</th>
+                                <th style="width: 15%;">Subject</th>
+                                <th style="width: 15%;">Difficulty</th>
+                                <th style="width: 10%;">Marks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                var index = 1;
+                            }
+                            @foreach (var question in questions)
+                            {
+                                var questionText = question["QuestionText"] ?? question["questionText"];
+                                var subject = question["Subject"] ?? question["subject"];
+                                var difficulty = (question["Difficulty"] ?? question["difficulty"])?.ToString();
+                                var marks = question["Marks"] ?? question["marks"];
+                                <tr>
+                                    <td>@index</td>
+                                    <td>@questionText</td>
+                                    <td>
+                                        @if (subject != null && subject.Type != JTokenType.Null)
+                                        {
+                                            <span class="badge bg-secondary">@subject</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">N/A</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (difficulty == "Easy")
+                                        {
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle"></i> Easy
+                                            </span>
+                                        }
+                                        else if (difficulty == "Medium")
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="bi bi-exclamation-circle"></i> Medium
+                                            </span>
+                                        }
+                                        else if (difficulty == "Hard")
+                                        {
+                                            <span class="badge bg-danger">
+                                                <i class="bi bi-x-circle"></i> Hard
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">N/A</span>
+                                        }
+                                    </td>
+                                    <td><strong>@marks</strong></td>
+                                </tr>
+                                index++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-question-circle display-1 text-muted mb-3"></i>
+                <h4>No Questions Yet</h4>
+                <p class="text-muted">You haven't created any questions yet. Start creating questions to add to your exams!</p>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,83 @@
+﻿@using Newtonsoft.Json.Linq
+@{
+    ViewData["Title"] = "Edit Question";
+    JObject? q = ViewBag.Question as JObject;
+    int id = q?["id"]?.ToObject<int>() ?? 0;
+    string text = q?["text"]?.ToString() ?? "";
+    string optionA = q?["optionA"]?.ToString() ?? "";
+    string optionB = q?["optionB"]?.ToString() ?? "";
+    string optionC = q?["optionC"]?.ToString() ?? "";
+    string optionD = q?["optionD"]?.ToString() ?? "";
+    string correctOption = q?["correctOption"]?.ToString() ?? "";
+    int marks = q?["marks"]?.ToObject<int>() ?? 0;
+    string difficulty = q?["difficulty"]?.ToString() ?? "";
+}
+<div class="container mt-4">
+    @if (q == null)
+    {
+        <div class="alert alert-danger">
+            Question data not found.
+        </div>
+    }
+    else
+    {
+        <h2>Edit Question</h2>
+        <hr />
+        <form asp-action="Edit" method="post">
+            <input type="hidden" name="Id" value="@id" />
+            <div class="mb-3">
+                <label class="form-label">Question Text</label>
+                <textarea name="Text" class="form-control" rows="3">@text</textarea>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Option A</label>
+                    <input name="OptionA" class="form-control" value="@optionA" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Option B</label>
+                    <input name="OptionB" class="form-control" value="@optionB" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Option C</label>
+                    <input name="OptionC" class="form-control" value="@optionC" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Option D</label>
+                    <input name="OptionD" class="form-control" value="@optionD" />
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Correct Option</label>
+                    <select name="CorrectOption" class="form-select">
+                        <option selected>@correctOption</option>
+                        <option>A</option>
+                        <option>B</option>
+                        <option>C</option>
+                        <option>D</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Marks</label>
+                    <input type="number" name="Marks" class="form-control" value="@marks" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Difficulty</label>
+                    <select name="Difficulty" class="form-select">
+                        <option selected>@difficulty</option>
+                        <option>Easy</option>
+                        <option>Medium</option>
+                        <option>Hard</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-check"></i> Update
+            </button>
+            <a asp-action="Index" class="btn btn-secondary ms-2">
+                Cancel
+            </a>
+        </form>
+    }
+</div>

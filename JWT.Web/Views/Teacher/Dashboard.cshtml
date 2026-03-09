@@ -1,0 +1,101 @@
+@using Newtonsoft.Json.Linq
+@{
+    ViewData["Title"] = "Teacher Dashboard";
+    var currentUser = ViewBag.CurrentUser as JWT.Web.Models.CurrentUser;
+    var dashboard = ViewBag.Dashboard as JObject;
+    var myExamsCount = dashboard?["myExams"]?.Value<int>() ?? 0;
+    var myQuestionsCount = dashboard?["myQuestions"]?.Value<int>() ?? 0;
+    var totalStudents = dashboard?["totalStudents"]?.Value<int>() ?? 0;
+    var totalSubmissions = dashboard?["totalSubmissions"]?.Value<int>() ?? 0;
+}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>Teacher Dashboard</h1>
+            <p class="text-muted">Welcome back, @(currentUser?.FullName ?? "Teacher")!</p>
+        </div>
+        <span class="badge bg-warning text-dark fs-6">Teacher</span>
+    </div>
+    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage as string))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> @ViewBag.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h3 class="text-primary mb-2">@myExamsCount</h3>
+                    <p class="text-muted mb-0">My Exams</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h3 class="text-success mb-2">@myQuestionsCount</h3>
+                    <p class="text-muted mb-0">My Questions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h3 class="text-info mb-2">@totalStudents</h3>
+                    <p class="text-muted mb-0">Total Students</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h3 class="text-warning mb-2">@totalSubmissions</h3>
+                    <p class="text-muted mb-0">Total Submissions</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-controller="Teacher" asp-action="Exams" class="btn btn-outline-primary">
+                            <i class="bi bi-file-text"></i> My Exams
+                        </a>
+                        <a asp-controller="Teacher" asp-action="Questions" class="btn btn-outline-success">
+                            <i class="bi bi-question-circle"></i> My Questions
+                        </a>
+                        <a asp-controller="Teacher" asp-action="Results" class="btn btn-outline-warning">
+                            <i class="bi bi-graph-up"></i> Student Results
+                        </a>
+                        <a asp-controller="Exams" asp-action="Create" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Create New Exam
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Welcome</h5>
+                </div>
+                <div class="card-body">
+                    <h5>Hello, @(currentUser?.FullName ?? "Teacher")!</h5>
+                    <p class="text-muted">
+                        Manage your exams, questions, and track student performance from your teacher dashboard.
+                    </p>
+                    <div class="alert alert-info mb-0">
+                        <strong>Pro Tip:</strong> Create engaging questions and exams to help students learn effectively!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

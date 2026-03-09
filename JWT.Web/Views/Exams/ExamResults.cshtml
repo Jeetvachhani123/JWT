@@ -1,0 +1,120 @@
+@model IEnumerable<JWT.Web.Models.Results.ResultViewModel>
+@{
+    ViewData["Title"] = "Exam Results";
+    var examId = ViewBag.ExamId;
+}
+<div class="container-fluid mt-4 animate-fadeIn">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-2"><i class="fas fa-chart-pie text-info"></i> Exam Results</h1>
+            <p class="text-muted mb-0">Results for Exam ID: <strong>@examId</strong></p>
+        </div>
+        <a asp-controller="Exams" asp-action="Index" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left"></i> All Exams
+        </a>
+    </div>
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="stat-card stat-primary">
+                    <div class="text-center">
+                        <div class="stat-icon mx-auto mb-2" style="background: var(--gradient-primary);">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-value">@Model.Count()</div>
+                        <div class="stat-label">Total Submissions</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card stat-success">
+                    <div class="text-center">
+                        <div class="stat-icon mx-auto mb-2" style="background: var(--gradient-success);">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-value">@Model.Count(r => r.IsPassed)</div>
+                        <div class="stat-label">Passed</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card stat-danger">
+                    <div class="text-center">
+                        <div class="stat-icon mx-auto mb-2" style="background: linear-gradient(135deg, #fc4a1a 0%, #f7b733 100%);">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div class="stat-value">@Model.Count(r => !r.IsPassed)</div>
+                        <div class="stat-label">Failed</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card stat-info">
+                    <div class="text-center">
+                        <div class="stat-icon mx-auto mb-2" style="background: var(--gradient-info);">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <div class="stat-value">@string.Format("{0:F1}%", Model.Average(r => (double)r.Percentage))</div>
+                        <div class="stat-label">Average %</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card shadow-md border-0">
+            <div class="card-header bg-gradient-info text-white">
+                <h5 class="mb-0"><i class="fas fa-table"></i> Detailed Results</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-user"></i> Student</th>
+                                <th><i class="fas fa-star"></i> Marks Obtained</th>
+                                <th><i class="fas fa-clipboard-check"></i> Total Marks</th>
+                                <th><i class="fas fa-percentage"></i> Percentage</th>
+                                <th><i class="fas fa-award"></i> Grade</th>
+                                <th><i class="fas fa-calendar"></i> Submitted At</th>
+                                <th><i class="fas fa-check-circle"></i> Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var result in Model.OrderByDescending(r => r.ObtainedMarks))
+                            {
+                                <tr>
+                                    <td><strong>Student #@result.StudentId</strong></td>
+                                    <td><span class="badge bg-primary" style="font-size: 1rem;">@result.ObtainedMarks</span></td>
+                                    <td><span class="badge bg-info">@result.TotalMarks</span></td>
+                                    <td><strong class="text-primary">@string.Format("{0:F1}%", result.Percentage)</strong></td>
+                                    <td><span class="badge bg-warning">@result.Grade</span></td>
+                                    <td><small>@result.AttemptedAt.ToString("MMM dd, yyyy hh:mm tt")</small></td>
+                                    <td>
+                                        @if (result.IsPassed)
+                                        {
+                                            <span class="badge bg-success"><i class="fas fa-check"></i> Passed</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger"><i class="fas fa-times"></i> Failed</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-inbox" style="font-size: 5rem; color: var(--gray-300);"></i>
+            </div>
+            <h3 class="text-muted">No Results Yet</h3>
+            <p class="text-muted">No students have submitted results for this exam yet.</p>
+        </div>
+    }
+</div>

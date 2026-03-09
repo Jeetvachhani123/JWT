@@ -1,0 +1,106 @@
+@model JWT.Web.Models.Auth.RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+}
+<div class="container mt-5 animate-fadeIn">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-xl border-0">
+                <div class="card-header text-center card-gradient-success text-white py-4 border-0">
+                    <i class="fas fa-user-plus fa-3x mb-3"></i>
+                    <h3 class="mb-0 fw-bold">Create Account</h3>
+                    <p class="mb-0 small">Join our exam management platform</p>
+                </div>
+                <div class="card-body p-4">
+                    @if (!ViewData.ModelState.IsValid && ViewData.ModelState.Values.Any(v => v.Errors.Count > 0))
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <strong><i class="fas fa-exclamation-circle"></i> Registration Failed!</strong>
+                            <ul class="mb-0 mt-2">
+                                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                {
+                                    <li>@error.ErrorMessage</li>
+                                }
+                            </ul>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    <form method="post" asp-controller="Account" asp-action="Register">
+                        <div class="mb-3">
+                            <label asp-for="FullName" class="form-label">
+                                <i class="fas fa-user"></i> Full Name
+                            </label>
+                            <input asp-for="FullName"
+                                   class="form-control"
+                                   placeholder="Enter your full name"
+                                   required
+                                   autofocus />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label">
+                                <i class="fas fa-envelope"></i> Email Address
+                            </label>
+                            <input asp-for="Email"
+                                   class="form-control"
+                                   placeholder="your.email@example.com"
+                                   required />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Password" class="form-label">
+                                <i class="fas fa-lock"></i> Password
+                            </label>
+                            <input asp-for="Password"
+                                   type="password"
+                                   class="form-control"
+                                   placeholder="Minimum 6 characters"
+                                   required />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                            <small class="text-muted d-block mt-1">
+                                <i class="fas fa-info-circle"></i> Password must be at least 6 characters long
+                            </small>
+                        </div>
+                        <div class="mb-4">
+                            <label asp-for="Role" class="form-label">
+                                <i class="fas fa-user-tag"></i> Select Role
+                            </label>
+                            <select asp-for="Role" class="form-select" required>
+                                <option value="Student" selected>Student</option>
+                                <option value="Teacher">Teacher</option>
+                                <option value="Admin">Administrator</option>
+                            </select>
+                            <span asp-validation-for="Role" class="text-danger small"></span>
+                            <small class="text-muted d-block mt-1">
+                                <i class="fas fa-info-circle"></i> Choose your role in the system
+                            </small>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 mb-3 py-3 fw-bold">
+                            <i class="fas fa-user-plus"></i> Create Account
+                        </button>
+                    </form>
+                    <hr class="my-4" />
+                    <p class="text-center text-muted mb-0">
+                        Already have an account?
+                        <a asp-controller="Account" asp-action="Login" class="fw-bold text-decoration-none">
+                            Login here <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </p>
+                </div>
+            </div>
+            <div class="alert alert-success mt-4 border-0 shadow-sm" role="alert">
+                <h6 class="alert-heading">
+                    <i class="fas fa-shield-alt"></i> Your Data is Secure
+                </h6>
+                <small>
+                    We use industry-standard JWT authentication to keep your account safe and secure.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

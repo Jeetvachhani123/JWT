@@ -1,0 +1,144 @@
+@model JWT.Web.Models.Exams.CreateExamViewModel
+@{
+    ViewData["Title"] = "Create Exam";
+}
+<div class="container mt-4 animate-fadeIn">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-xl border-0">
+                <div class="card-header card-gradient-primary text-white text-center py-4">
+                    <i class="fas fa-plus-circle fa-3x mb-3"></i>
+                    <h3 class="mb-0 fw-bold">Create New Exam</h3>
+                    <p class="mb-0 small">Fill in the details to create a new exam</p>
+                </div>
+                <div class="card-body p-4">
+                    @if (!ViewData.ModelState.IsValid && ViewData.ModelState.Values.Any(v => v.Errors.Count > 0))
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            <strong><i class="fas fa-exclamation-triange"></i> Validation Error!</strong>
+                            <ul class="mb-0 mt-2">
+                                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                {
+                                    <li>@error.ErrorMessage</li>
+                                }
+                            </ul>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    <form method="post" asp-controller="Exams" asp-action="Create">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label asp-for="Title" class="form-label">
+                                    <i class="fas fa-heading"></i> Exam Title
+                                </label>
+                                <input asp-for="Title" class="form-control" placeholder="Enter exam title" required />
+                                <span asp-validation-for="Title" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Description" class="form-label">
+                                    <i class="fas fa-align-left"></i> Description
+                                </label>
+                                <textarea asp-for="Description" class="form-control" rows="3" placeholder="Describe the exam..." required></textarea>
+                                <span asp-validation-for="Description" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="SubjectId" class="form-label">
+                                    <i class="fas fa-book"></i> Subject (Optional)
+                                </label>
+                                <select asp-for="SubjectId" class="form-select">
+                                    <option value="">-- Select Subject --</option>
+                                    @if (ViewBag.Subjects != null)
+                                    {
+                                        foreach (var subject in ViewBag.Subjects)
+                                        {
+                                            <option value="@(subject["id"] ?? subject["Id"])">@(subject["name"] ?? subject["Name"])</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="SubjectId" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ClassId" class="form-label">
+                                    <i class="fas fa-users"></i> Class (Optional)
+                                </label>
+                                <select asp-for="ClassId" class="form-select">
+                                    <option value="">-- Select Class --</option>
+                                    @if (ViewBag.Classes != null)
+                                    {
+                                        foreach (var classItem in ViewBag.Classes)
+                                        {
+                                            <option value="@(classItem["id"] ?? classItem["Id"])">@(classItem["name"] ?? classItem["Name"])</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="ClassId" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="TotalQuestions" class="form-label">
+                                    <i class="fas fa-question-circle"></i> Total Questions
+                                </label>
+                                <input asp-for="TotalQuestions" type="number" class="form-control" min="1" max="500" required />
+                                <span asp-validation-for="TotalQuestions" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="DurationInMinutes" class="form-label">
+                                    <i class="fas fa-clock"></i> Duration (Minutes)
+                                </label>
+                                <input asp-for="DurationInMinutes" type="number" class="form-control" min="1" max="600" required />
+                                <span asp-validation-for="DurationInMinutes" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="TotalMarks" class="form-label">
+                                    <i class="fas fa-star"></i> Total Marks
+                                </label>
+                                <input asp-for="TotalMarks" type="number" class="form-control" min="1" max="1000" required />
+                                <span asp-validation-for="TotalMarks" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="PassingMarks" class="form-label">
+                                    <i class="fas fa-check-double"></i> Passing Marks
+                                </label>
+                                <input asp-for="PassingMarks" type="number" class="form-control" min="0" max="1000" required />
+                                <span asp-validation-for="PassingMarks" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">
+                                    <i class="fas fa-percentage"></i> Pass Percentage
+                                </label>
+                                <input type="text" class="form-control" value="Calculated automatically" disabled />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="StartTime" class="form-label">
+                                    <i class="fas fa-calendar-alt"></i> Start Time
+                                </label>
+                                <input asp-for="StartTime" type="datetime-local" class="form-control" required />
+                                <span asp-validation-for="StartTime" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="EndTime" class="form-label">
+                                    <i class="fas fa-calendar-check"></i> End Time
+                                </label>
+                                <input asp-for="EndTime" type="datetime-local" class="form-control" required />
+                                <span asp-validation-for="EndTime" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <hr class="my-4" />
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-fill py-3 fw-bold">
+                                <i class="fas fa-plus-circle"></i> Create Exam
+                            </button>
+                            <a asp-controller="Exams" asp-action="Index" class="btn btn-outline-secondary flex-fill py-3">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

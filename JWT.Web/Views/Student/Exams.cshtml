@@ -1,0 +1,122 @@
+@using Newtonsoft.Json.Linq
+@{
+    ViewData["Title"] = "My Exams";
+    var currentUser = ViewBag.CurrentUser as JWT.Web.Models.CurrentUser;
+    var availableExams = ViewBag.AvailableExams as JArray ?? new JArray();
+    var upcomingExams = ViewBag.UpcomingExams as JArray ?? new JArray();
+}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1><i class="bi bi-file-earmark-text"></i> My Exams</h1>
+            <p class="text-muted mb-0">View available and upcoming exams</p>
+        </div>
+        <a asp-controller="Student" asp-action="Dashboard" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage as string))
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            @ViewBag.ErrorMessage
+        </div>
+    }
+    <div class="mb-5">
+        <h3 class="mb-3">
+            <i class="bi bi-play-circle text-success"></i> Available Exams
+        </h3>
+        @if (availableExams.Count > 0)
+        {
+            <div class="row g-4">
+                @foreach (var exam in availableExams)
+                {
+                    var examId = exam["id"]?.Value<int>() ?? 0;
+                    var title = exam["title"]?.ToString() ?? "-";
+                    var subjectName = exam["subjectName"]?.ToString() ?? "-";
+                    var totalQuestions = exam["totalQuestions"]?.Value<int>() ?? 0;
+                    var totalMarks = exam["totalMarks"]?.Value<int>() ?? 0;
+                    var passingMarks = exam["passingMarks"]?.Value<int>() ?? 0;
+                    var duration = exam["durationInMinutes"]?.Value<int>() ?? 0;
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card shadow-sm h-100 border-0">
+                            <div class="card-header bg-success text-white">
+                                <i class="bi bi-check-circle"></i> Active
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title text-primary">@title</h5>
+                                <p class="text-muted small">@subjectName</p>
+                                <ul class="list-unstyled small">
+                                    <li>Questions: <b>@totalQuestions</b></li>
+                                    <li>Total Marks: <b>@totalMarks</b></li>
+                                    <li>Passing Marks: <b>@passingMarks</b></li>
+                                    <li>Duration: <b>@duration min</b></li>
+                                </ul>
+                                <a asp-controller="Student"
+                                   asp-action="TakeExam"
+                                   asp-route-id="@examId"
+                                   class="btn btn-success w-100">
+                                    <i class="bi bi-play-fill"></i> Start Exam
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                No available exams.
+            </div>
+        }
+    </div>
+    <div>
+        <h3 class="mb-3">
+            <i class="bi bi-calendar text-info"></i> Upcoming Exams
+        </h3>
+        @if (upcomingExams.Count > 0)
+        {
+            <div class="row g-4">
+                @foreach (var exam in upcomingExams)
+                {
+                    var title = exam["title"]?.ToString() ?? "-";
+                    var subjectName = exam["subjectName"]?.ToString() ?? "-";
+                    var startTime = exam["startTime"]?.ToObject<DateTime>()
+                        .ToString("dd MMM yyyy hh:mm tt") ?? "-";
+                    var totalQuestions = exam["totalQuestions"]?.Value<int>() ?? 0;
+                    var totalMarks = exam["totalMarks"]?.Value<int>() ?? 0;
+                    var passingMarks = exam["passingMarks"]?.Value<int>() ?? 0;
+                    var duration = exam["durationInMinutes"]?.Value<int>() ?? 0;
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card shadow-sm h-100 border-0">
+                            <div class="card-header bg-info text-white">
+                                <i class="bi bi-clock"></i> Upcoming
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title text-info">@title</h5>
+                                <p class="text-muted small">@subjectName</p>
+                                <ul class="list-unstyled small">
+                                    <li>Start: <b>@startTime</b></li>
+                                    <li>Questions: <b>@totalQuestions</b></li>
+                                    <li>Total Marks: <b>@totalMarks</b></li>
+                                    <li>Passing Marks: <b>@passingMarks</b></li>
+                                    <li>Duration: <b>@duration min</b></li>
+                                </ul>
+                                <button class="btn btn-secondary w-100" disabled>
+                                    <i class="bi bi-lock"></i> Not Started Yet
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                No upcoming exams.
+            </div>
+        }
+    </div>
+</div>

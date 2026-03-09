@@ -1,0 +1,142 @@
+@using Newtonsoft.Json.Linq
+@{
+    ViewData["Title"] = "My Results";
+    var currentUser = ViewBag.CurrentUser as JWT.Web.Models.CurrentUser;
+    var results = ViewBag.Results as JArray;
+    var marksheet = ViewBag.Marksheet as JObject;
+    var tab = Context.Request.Query["tab"].ToString();
+}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1><i class="bi bi-graph-up"></i> My Results</h1>
+            <p class="text-muted mb-0">View your exam results and performance</p>
+        </div>
+        <a asp-controller="Student" asp-action="Dashboard" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage as string))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> @ViewBag.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    <ul class="nav nav-pills mb-4">
+        <li class="nav-item">
+            <a class="nav-link @(tab != "marksheet" ? "active" : "")" asp-controller="Student" asp-action="Results">
+                <i class="bi bi-list-ul"></i> All Results
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(tab == "marksheet" ? "active" : "")" asp-controller="Student" asp-action="Results" asp-route-tab="marksheet">
+                <i class="bi bi-file-earmark-pdf"></i> Marksheet
+            </a>
+        </li>
+    </ul>
+    @if (tab == "marksheet")
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white text-center py-4">
+                <h3 class="mb-0"><i class="bi bi-award"></i> Academic Marksheet</h3>
+            </div>
+            <div class="card-body p-4">
+                <h4 class="text-center mb-4">@(currentUser?.FullName ?? "Student")</h4>
+                <div class="text-center mb-4">
+                    <p class="text-muted mb-1">Overall Performance Summary</p>
+                </div>
+                @if (marksheet != null)
+                {
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle"></i> Marksheet data loaded successfully.
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Detailed marksheet content will be displayed here.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        @if (results != null && results.Count > 0)
+        {
+            <div class="row g-4">
+                @foreach (var result in results)
+                {
+                    var resultId = result["ResultId"]?.Value<int>() ?? result["resultId"]?.Value<int>() ?? 0;
+                    var examTitle = result["ExamTitle"]?.ToString() ?? result["examTitle"]?.ToString() ?? "Unknown Exam";
+                    var subjectName = result["SubjectName"]?.ToString() ?? result["subjectName"]?.ToString() ?? "N/A";
+                    var marksObtained = result["MarksObtained"]?.Value<int>() ?? result["marksObtained"]?.Value<int>() ?? 0;
+                    var totalMarks = result["TotalMarks"]?.Value<int>() ?? result["totalMarks"]?.Value<int>() ?? 0;
+                    var percentage = result["Percentage"]?.Value<decimal>() ?? result["percentage"]?.Value<decimal>() ?? 0;
+                    var grade = result["Grade"]?.ToString() ?? result["grade"]?.ToString() ?? "N/A";
+                    var isPassed = result["IsPassed"]?.Value<bool>() ?? result["isPassed"]?.Value<bool>() ?? false;
+                    var attemptedAt = result["AttemptedAt"]?.Value<DateTime>() ?? result["attemptedAt"]?.Value<DateTime>() ?? DateTime.Now;
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card border-0 shadow-sm h-100 @(isPassed ? "border-start border-success border-5" : "border-start border-danger border-5")">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h5 class="card-title mb-1">@examTitle</h5>
+                                        <small class="text-muted">
+                                            <i class="bi bi-book"></i> @subjectName
+                                        </small>
+                                        <br />
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar"></i> @attemptedAt.ToString("MMM dd, yyyy")
+                                        </small>
+                                    </div>
+                                    <span class="badge @(isPassed ? "bg-success" : "bg-danger")">
+                                        @(isPassed ? "PASSED" : "FAILED")
+                                    </span>
+                                </div>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-6">
+                                        <div class="text-center p-3 bg-light rounded">
+                                            <div class="fs-3 fw-bold text-primary">@marksObtained</div>
+                                            <small class="text-muted">Marks Obtained</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-center p-3 bg-light rounded">
+                                            <div class="fs-3 fw-bold @(isPassed ? "text-success" : "text-danger")">
+                                                @string.Format("{0:F1}%", percentage)
+                                            </div>
+                                            <small class="text-muted">Percentage</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <ul class="list-unstyled mb-0">
+                                    <li class="small text-muted">
+                                        <i class="bi bi-star"></i> Total Marks: <strong>@totalMarks</strong>
+                                    </li>
+                                    <li class="small text-muted">
+                                        <i class="bi bi-trophy"></i> Grade: <strong>@grade</strong>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-clipboard-x display-1 text-muted mb-3"></i>
+                    <h4>No Results Yet</h4>
+                    <p class="text-muted">No results available yet. Complete some exams to see your results here.</p>
+                    <a asp-action="Exams" class="btn btn-primary">
+                        <i class="bi bi-file-earmark-text"></i> View Available Exams
+                    </a>
+                </div>
+            </div>
+        }
+    }
+</div>

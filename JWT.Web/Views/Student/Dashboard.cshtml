@@ -1,0 +1,139 @@
+@using Newtonsoft.Json.Linq
+@{
+    ViewData["Title"] = "Student Dashboard";
+    var currentUser = ViewBag.CurrentUser as JWT.Web.Models.CurrentUser;
+    var dashboard = ViewBag.Dashboard as JObject;
+}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>Student Dashboard</h1>
+            <p class="text-muted">Welcome back, @(currentUser?.FullName ?? "Student")!</p>
+        </div>
+        <span class="badge bg-info fs-6">Student</span>
+    </div>
+    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage as string))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> @ViewBag.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @{
+        int GetIntValue(JObject? obj, params string[] propertyNames)
+        {
+            if (obj == null) return 0;
+            foreach (var propName in propertyNames)
+            {
+                var token = obj[propName];
+                if (token != null && token.Type != JTokenType.Null)
+                {
+                    try
+                    {
+                        return token.Value<int>();
+                    }
+                    catch
+                    {
+                    }
+                }
+            }
+            return 0;
+        }
+        double GetDoubleValue(JObject? obj, params string[] propertyNames)
+        {
+            if (obj == null) return 0.0;
+            foreach (var propName in propertyNames)
+            {
+                var token = obj[propName];
+                if (token != null && token.Type != JTokenType.Null)
+                {
+                    try
+                    {
+                        return token.Value<double>();
+                    }
+                    catch
+                    {
+                    }
+                }
+            }
+            return 0.0;
+        }
+        var upcomingExamsCount = GetIntValue(dashboard, "upcomingExamsCount", "UpcomingExamsCount", "upcomingExams", "UpcomingExams");
+        var completedExamsCount = GetIntValue(dashboard, "completedExamsCount", "CompletedExamsCount", "completedExams", "CompletedExams");
+        var averageScore = GetDoubleValue(dashboard, "averageScore", "AverageScore", "avgScore", "AvgScore");
+        var totalResults = GetIntValue(dashboard, "totalResults", "TotalResults", "resultsCount", "ResultsCount");
+    }
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h3 class="text-primary mb-2">@upcomingExamsCount</h3>
+                    <p class="text-muted mb-0">Upcoming Exams</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h3 class="text-success mb-2">@completedExamsCount</h3>
+                    <p class="text-muted mb-0">Completed Exams</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h3 class="text-warning mb-2">@string.Format("{0:F1}%", averageScore)</h3>
+                    <p class="text-muted mb-0">Average Score</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h3 class="text-info mb-2">@totalResults</h3>
+                    <p class="text-muted mb-0">Total Results</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-controller="Student" asp-action="Exams" class="btn btn-outline-primary">
+                            <i class="bi bi-file-text"></i> Available Exams
+                        </a>
+                        <a asp-controller="Student" asp-action="Exams" class="btn btn-outline-success">
+                            <i class="bi bi-calendar"></i> Upcoming Exams
+                        </a>
+                        <a asp-controller="Student" asp-action="Results" class="btn btn-outline-warning">
+                            <i class="bi bi-graph-up"></i> My Results
+                        </a>
+                        <a asp-controller="Student" asp-action="Results" asp-route-tab="marksheet" class="btn btn-outline-info">
+                            <i class="bi bi-file-earmark"></i> Marksheet
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Welcome</h5>
+                </div>
+                <div class="card-body">
+                    <h5>Hello, @(currentUser?.FullName ?? "Student")!</h5>
+                    <p class="text-muted">Welcome to your student dashboard. View upcoming exams, attempt available exams, and check your results from here.</p>
+                    <div class="alert alert-success mb-0">
+                        <strong>Keep Going!</strong> Your average score is looking great. Keep up the excellent work!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

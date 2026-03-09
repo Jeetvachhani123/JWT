@@ -1,0 +1,81 @@
+@model IEnumerable<JWT.Web.Models.Exams.ExamViewModel>
+@{
+    ViewData["Title"] = "All Exams";
+}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>All Exams</h1>
+        <a asp-controller="Exams" asp-action="Create" class="btn btn-primary">Create New Exam</a>
+    </div>
+    @if (Model != null && Model.Any())
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Questions</th>
+                    <th>Total Marks</th>
+                    <th>Passing Marks</th>
+                    <th>Duration (min)</th>
+                    <th>Start Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var exam in Model)
+                {
+                    var isActive = exam.IsActive && exam.StartTime <= DateTime.UtcNow && exam.EndTime >= DateTime.UtcNow;
+                    var isUpcoming = exam.StartTime > DateTime.UtcNow;
+                    var isExpired = exam.EndTime < DateTime.UtcNow;
+                    <tr>
+                        <td><strong>@exam.Title</strong></td>
+                        <td>@exam.Description</td>
+                        <td>@exam.TotalQuestions</td>
+                        <td>@exam.TotalMarks</td>
+                        <td>@exam.PassingMarks</td>
+                        <td>@exam.DurationInMinutes</td>
+                        <td>@exam.StartTime.ToString("MMM dd, yyyy hh:mm tt")</td>
+                        <td>
+                            @if (isActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else if (isUpcoming)
+                            {
+                                <span class="badge bg-info">Upcoming</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Completed</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-controller="Exams" asp-action="Details" asp-route-id="@exam.Id" class="btn btn-sm btn-primary">Details</a>
+                            @if (ViewBag.CurrentUser?.IsAdmin == true)
+                            {
+                                <a asp-controller="Exams" asp-action="Edit" asp-route-id="@exam.Id" class="btn btn-sm btn-warning">Edit</a>
+                                <form method="post" asp-controller="Exams" asp-action="Delete" asp-route-id="@exam.Id" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                                </form>
+                                @if (!exam.IsActive)
+                                {
+                                    <form method="post" asp-controller="Exams" asp-action="Activate" asp-route-id="@exam.Id" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-success">Activate</button>
+                                    </form>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            No exams available at the moment.
+        </div>
+    }
+</div>

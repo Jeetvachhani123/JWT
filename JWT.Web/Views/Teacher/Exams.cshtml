@@ -1,0 +1,144 @@
+@using Newtonsoft.Json.Linq
+@{
+    ViewData["Title"] = "My Exams";
+    var currentUser = ViewBag.CurrentUser as JWT.Web.Models.CurrentUser;
+    var myExams = ViewBag.MyExams as JArray;
+    var assignedExams = ViewBag.AssignedExams as JArray;
+}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>My Exams</h1>
+        <div>
+            <a asp-controller="Exams" asp-action="Create" class="btn btn-primary me-2">
+                <i class="bi bi-plus-circle"></i> Create New Exam
+            </a>
+            <a asp-controller="Teacher" asp-action="Dashboard" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage as string))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> @ViewBag.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-file-earmark-text"></i> Exams Created by Me</h5>
+        </div>
+        <div class="card-body">
+            @if (myExams != null && myExams.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Questions</th>
+                                <th>Total Marks</th>
+                                <th>Duration (min)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var exam in myExams)
+                            {
+                                var examId = exam["Id"] ?? exam["id"];
+                                var title = exam["Title"] ?? exam["title"];
+                                var description = exam["Description"] ?? exam["description"];
+                                var totalQuestions = exam["TotalQuestions"] ?? exam["totalQuestions"];
+                                var totalMarks = exam["TotalMarks"] ?? exam["totalMarks"];
+                                var duration = exam["DurationInMinutes"] ?? exam["durationInMinutes"];
+                                <tr>
+                                    <td><strong>@title</strong></td>
+                                    <td>@description</td>
+                                    <td><span class="badge bg-info">@totalQuestions</span></td>
+                                    <td><span class="badge bg-success">@totalMarks</span></td>
+                                    <td>@duration</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a asp-controller="Exams" asp-action="Details" asp-route-id="@examId" class="btn btn-sm btn-info" title="View Details">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a asp-controller="Exams" asp-action="Edit" asp-route-id="@examId" class="btn btn-sm btn-warning" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a asp-controller="Exams" asp-action="ExamResults" asp-route-examId="@examId" class="btn btn-sm btn-success" title="View Results">
+                                                <i class="bi bi-graph-up"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-info-circle"></i> You haven't created any exams yet.
+                    <a asp-controller="Exams" asp-action="Create" class="alert-link">Create your first exam now!</a>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="bi bi-share"></i> Assigned Exams</h5>
+        </div>
+        <div class="card-body">
+            @if (assignedExams != null && assignedExams.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Questions</th>
+                                <th>Duration (min)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var exam in assignedExams)
+                            {
+                                var examId = exam["Id"] ?? exam["id"];
+                                var title = exam["Title"] ?? exam["title"];
+                                var description = exam["Description"] ?? exam["description"];
+                                var totalQuestions = exam["TotalQuestions"] ?? exam["totalQuestions"];
+                                var duration = exam["DurationInMinutes"] ?? exam["durationInMinutes"];
+                                <tr>
+                                    <td><strong>@title</strong></td>
+                                    <td>@description</td>
+                                    <td><span class="badge bg-info">@totalQuestions</span></td>
+                                    <td>@duration</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a asp-controller="Exams" asp-action="Details" asp-route-id="@examId" class="btn btn-sm btn-info" title="View Details">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a asp-controller="Exams" asp-action="ExamResults" asp-route-examId="@examId" class="btn btn-sm btn-success" title="View Results">
+                                                <i class="bi bi-graph-up"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-info-circle"></i> No exams have been assigned to you yet.
+                </div>
+            }
+        </div>
+    </div>
+</div>

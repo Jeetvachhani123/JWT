@@ -1,0 +1,149 @@
+@using Newtonsoft.Json.Linq
+@{
+    ViewData["Title"] = "Student Results";
+    var classes = ViewBag.Classes as JArray ?? new JArray();
+    var currentUser = ViewBag.CurrentUser as JWT.Web.Models.CurrentUser;
+    var selectedClassId = ViewBag.SelectedClassId as int?;
+    var classResults = ViewBag.ClassResults as JArray;
+}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1><i class="bi bi-graph-up"></i> Student Results</h1>
+            <p class="text-muted mb-0">View student performance by class</p>
+        </div>
+        <a asp-controller="Teacher" asp-action="Dashboard" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage as string))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> @ViewBag.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-funnel"></i> Filter by Class</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-controller="Teacher" asp-action="Results" class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label"><i class="bi bi-building"></i> Select Class</label>
+                    <select name="classId" class="form-select" required>
+                        <option value="">-- Choose a class --</option>
+                        @foreach (var cls in classes)
+                        {
+                            int classId = cls["id"]?.Value<int>()
+                            ?? cls["Id"]?.Value<int>()
+                            ?? 0;
+                            string className = cls["name"]?.ToString()
+                            ?? cls["Name"]?.ToString()
+                            ?? "Class";
+                            string classSection = cls["section"]?.ToString()
+                            ?? cls["Section"]?.ToString()
+                            ?? "";
+                            <option value="@classId" selected="@(selectedClassId == classId)">
+                                @className @classSection
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> View Results
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    @if (selectedClassId.HasValue)
+    {
+        @if (classResults != null && classResults.Count > 0)
+        {
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-table"></i> Results for Class @selectedClassId</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th><i class="bi bi-person"></i> Student Name</th>
+                                    <th><i class="bi bi-file-text"></i> Exam</th>
+                                    <th><i class="bi bi-star"></i> Marks Obtained</th>
+                                    <th><i class="bi bi-clipboard-check"></i> Total Marks</th>
+                                    <th><i class="bi bi-percent"></i> Percentage</th>
+                                    <th><i class="bi bi-check-circle"></i> Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var result in classResults)
+                                {
+                                    var studentName = result["StudentName"] ?? result["studentName"];
+                                    var examTitle = result["ExamTitle"] ?? result["examTitle"];
+                                    var marksObtained = Convert.ToDouble(result["MarksObtained"] ?? result["marksObtained"] ?? 0);
+                                    var totalMarks = Convert.ToDouble(result["TotalMarks"] ?? result["totalMarks"] ?? 1);
+                                    var passingMarks = Convert.ToDouble(result["PassingMarks"] ?? result["passingMarks"] ?? 0);
+                                    var percentage = (marksObtained / totalMarks) * 100;
+                                    var passed = marksObtained >= passingMarks;
+                                    <tr>
+                                        <td><strong>@studentName</strong></td>
+                                        <td>@examTitle</td>
+                                        <td>
+                                            <span class="badge bg-primary">@marksObtained</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">@totalMarks</span>
+                                        </td>
+                                        <td>
+                                            <strong class="@(passed ? "text-success" : "text-danger")">
+                                                @string.Format("{0:F1}%", percentage)
+                                            </strong>
+                                        </td>
+                                        <td>
+                                            @if (passed)
+                                            {
+                                                <span class="badge bg-success">
+                                                    <i class="bi bi-check-circle"></i> Passed
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger">
+                                                    <i class="bi bi-x-circle"></i> Failed
+                                                </span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+                    <h4>No Results Found</h4>
+                    <p class="text-muted">No results found for the selected class.</p>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-funnel display-1 text-muted mb-3"></i>
+                <h4>Select a Class</h4>
+                <p class="text-muted">Please select a class from the dropdown above to view student results.</p>
+            </div>
+        </div>
+    }
+</div>

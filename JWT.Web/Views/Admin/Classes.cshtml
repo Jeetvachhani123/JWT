@@ -1,0 +1,190 @@
+﻿@using Newtonsoft.Json.Linq
+@{
+    ViewData["Title"] = "Manage Classes";
+    var currentUser = ViewBag.CurrentUser as JWT.Web.Models.CurrentUser;
+    var classes = ViewBag.Classes as JArray;
+    var teachers = ViewBag.Teachers as JArray;
+    var students = ViewBag.Students as JArray;
+}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1><i class="bi bi-building"></i> Class Management</h1>
+            <p class="text-muted mb-0">Manage classes, assign teachers and enroll students</p>
+        </div>
+        <div>
+            <button class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#createClassModal">
+                <i class="bi bi-plus-circle"></i> Create Class
+            </button>
+            <a asp-controller="Admin" asp-action="Dashboard" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (classes != null && classes.Count > 0)
+    {
+        <div class="row g-4">
+            @foreach (var classItem in classes)
+            {
+                var classId = classItem["Id"]?.Value<int>()
+                ?? classItem["id"]?.Value<int>() ?? 0;
+                var className = classItem["Name"]?.ToString()
+                ?? classItem["name"]?.ToString() ?? "Unknown";
+                var classSection = classItem["Section"]?.ToString()
+                ?? classItem["section"]?.ToString() ?? "";
+                var capacity = classItem["Capacity"]?.Value<int>()
+                ?? classItem["capacity"]?.Value<int>() ?? 0;
+                string teacherName = "Not Assigned";
+                var teacherToken =
+                classItem["ClassTeacher"] ??
+                classItem["classTeacher"];
+                if (teacherToken != null && teacherToken.Type == JTokenType.Object)
+                {
+                    teacherName =
+                    teacherToken["FullName"]?.ToString()
+                    ?? teacherToken["fullName"]?.ToString()
+                    ?? "Not Assigned";
+                }
+                bool hasTeacher = teacherName != "Not Assigned";
+                <div class="col-md-6 col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-primary text-white">
+                            <div class="d-flex justify-content-between">
+                                <h5 class="mb-0">@className</h5>
+                                @if (!string.IsNullOrEmpty(classSection))
+                                {
+                                    <span class="badge bg-light text-dark">@classSection</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                <li>
+                                    <strong>Teacher:</strong>
+                                    <span class="@(hasTeacher ? "text-success" : "text-danger")">
+                                        @teacherName
+                                    </span>
+                                </li>
+                                <li>
+                                    <strong>Capacity:</strong> @capacity
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card-footer bg-white">
+                            <button class="btn btn-outline-primary btn-sm w-100 mb-2"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#assignTeacherModal"
+                                    onclick="setClassId(@classId, '@className')">
+                                Assign Teacher
+                            </button>
+                            <button class="btn btn-outline-success btn-sm w-100"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#enrollStudentModal"
+                                    onclick="setEnrollClassId(@classId, '@className')">
+                                Enroll Student
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center">
+            No classes found.
+        </div>
+    }
+</div>
+<div class="modal fade" id="assignTeacherModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form asp-action="AssignClassTeacher" method="post" class="modal-content">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="classId" id="assignTeacherClassId" />
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Assign Teacher</h5>
+                <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Class: <strong id="assignTeacherClassName"></strong></p>
+                <select class="form-select" name="teacherId" required>
+                    <option value="">-- Select Teacher --</option>
+                    @if (teachers != null && teachers.Count > 0)
+                    {
+                        foreach (var t in teachers)
+                        {
+                            var id = t["Id"]?.ToString()
+                            ?? t["id"]?.ToString();
+                            var name = t["FullName"]?.ToString()
+                            ?? t["fullName"]?.ToString();
+                            if (!string.IsNullOrEmpty(id) && !string.IsNullOrEmpty(name))
+                            {
+                                <option value="@id">@name</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option disabled>No teachers found</option>
+                    }
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary">Assign</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="modal fade" id="enrollStudentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form asp-action="EnrollStudent" method="post" class="modal-content">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="classId" id="enrollStudentClassId" />
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Enroll Student</h5>
+                <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Class: <strong id="enrollStudentClassName"></strong></p>
+                <select class="form-select" name="studentId" required>
+                    <option value="">-- Select Student --</option>
+                    @foreach (var s in students ?? new JArray())
+                    {
+                        <option value="@s["Id"]">@s["FullName"]</option>
+                    }
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-success">Enroll</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        function setClassId(id, name) {
+            document.getElementById("assignTeacherClassId").value = id;
+            document.getElementById("assignTeacherClassName").innerText = name;
+        }
+        function setEnrollClassId(id, name) {
+            document.getElementById("enrollStudentClassId").value = id;
+            document.getElementById("enrollStudentClassName").innerText = name;
+        }
+    </script>
+}

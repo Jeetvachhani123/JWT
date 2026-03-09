@@ -1,0 +1,62 @@
+﻿@{
+    ViewData["Title"] = "Create Question";
+}
+<div class="container mt-4">
+    <h2>Create New Question</h2>
+    <hr />
+    <form asp-action="Create" method="post">
+        <div class="mb-3">
+            <label class="form-label">Question Text</label>
+            <textarea name="Text" class="form-control" rows="3" required></textarea>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label>Option A</label>
+                <input name="OptionA" class="form-control" required />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Option B</label>
+                <input name="OptionB" class="form-control" required />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Option C</label>
+                <input name="OptionC" class="form-control" required />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Option D</label>
+                <input name="OptionD" class="form-control" required />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label>Correct Option</label>
+                <select name="CorrectOption" class="form-select">
+                    <option value="">-- Select --</option>
+                    <option>A</option>
+                    <option>B</option>
+                    <option>C</option>
+                    <option>D</option>
+                </select>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Marks</label>
+                <input type="number" name="Marks" class="form-control" value="1" />
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Difficulty</label>
+                <select name="Difficulty" class="form-select">
+                    <option>Easy</option>
+                    <option selected>Medium</option>
+                    <option>Hard</option>
+                </select>
+            </div>
+        </div>
+        <input type="hidden" name="SubjectId" value="1" />
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-save"></i> Save Question
+        </button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">
+            Cancel
+        </a>
+    </form>
+</div>

@@ -1,0 +1,206 @@
+@using Newtonsoft.Json.Linq
+@{
+    ViewData["Title"] = "Take Exam";
+    var currentUser = ViewBag.CurrentUser as JWT.Web.Models.CurrentUser;
+    var exam = ViewBag.Exam as JObject;
+}
+<div class="container mt-4">
+    @if (exam == null)
+    {
+        <div class="alert alert-danger">Unable to load exam. Please try again.</div>
+        <a asp-action="Exams" class="btn btn-secondary">Back to Exams</a>
+    }
+    else
+    {
+        var examId = exam["examId"]?.Value<int>() ?? exam["ExamId"]?.Value<int>() ?? 0;
+        var title = exam["title"]?.ToString() ?? exam["Title"]?.ToString() ?? "Exam";
+        var description = exam["description"]?.ToString() ?? exam["Description"]?.ToString() ?? "";
+        var durationMinutes = exam["durationInMinutes"]?.Value<int>() ?? exam["DurationInMinutes"]?.Value<int>() ?? 60;
+        var totalMarks = exam["totalMarks"]?.Value<int>() ?? exam["TotalMarks"]?.Value<int>() ?? 0;
+        var passingMarks = exam["passingMarks"]?.Value<int>() ?? exam["PassingMarks"]?.Value<int>() ?? 0;
+        var questions = exam["questions"] as JArray ?? exam["Questions"] as JArray ?? new JArray();
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-0">@title</h4>
+                    <small>@description</small>
+                </div>
+                <div class="text-end">
+                    <div id="timer" class="fs-4 fw-bold">
+                        <i class="bi bi-clock"></i> <span id="timerDisplay">@(durationMinutes):00</span>
+                    </div>
+                    <small>Time Remaining</small>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <span class="badge bg-info fs-6">Total Questions: @questions.Count</span>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="badge bg-success fs-6">Total Marks: @totalMarks</span>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="badge bg-warning fs-6">Passing Marks: @passingMarks</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <form id="examForm" method="post" asp-action="SubmitExam">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="examId" value="@examId" />
+            <input type="hidden" name="answersJson" id="answersJson" value="[]" />
+            @{
+                int qNum = 1;
+            }
+            @foreach (var q in questions)
+            {
+                var questionId = q["questionId"]?.Value<int>() ?? q["QuestionId"]?.Value<int>() ?? 0;
+                var text = q["text"]?.ToString() ?? q["Text"]?.ToString() ?? "";
+                var optionA = q["optionA"]?.ToString() ?? q["OptionA"]?.ToString() ?? "";
+                var optionB = q["optionB"]?.ToString() ?? q["OptionB"]?.ToString() ?? "";
+                var optionC = q["optionC"]?.ToString() ?? q["OptionC"]?.ToString() ?? "";
+                var optionD = q["optionD"]?.ToString() ?? q["OptionD"]?.ToString() ?? "";
+                var marks = q["marks"]?.Value<int>() ?? q["Marks"]?.Value<int>() ?? 1;
+                <div class="card border-0 shadow-sm mb-3 question-card" data-question-id="@questionId">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="card-title">
+                                <span class="badge bg-primary me-2">Q@(qNum)</span>
+                                @text
+                            </h5>
+                            <span class="badge bg-secondary">@marks marks</span>
+                        </div>
+                        <div class="options-container">
+                            <div class="form-check mb-2 option-item" onclick="selectOption(@questionId, 'A')">
+                                <input class="form-check-input" type="radio" name="q_@questionId" id="q_@(questionId)_A" value="A">
+                                <label class="form-check-label w-100 p-2 rounded" for="q_@(questionId)_A">
+                                    <strong>A.</strong> @optionA
+                                </label>
+                            </div>
+                            <div class="form-check mb-2 option-item" onclick="selectOption(@questionId, 'B')">
+                                <input class="form-check-input" type="radio" name="q_@questionId" id="q_@(questionId)_B" value="B">
+                                <label class="form-check-label w-100 p-2 rounded" for="q_@(questionId)_B">
+                                    <strong>B.</strong> @optionB
+                                </label>
+                            </div>
+                            <div class="form-check mb-2 option-item" onclick="selectOption(@questionId, 'C')">
+                                <input class="form-check-input" type="radio" name="q_@questionId" id="q_@(questionId)_C" value="C">
+                                <label class="form-check-label w-100 p-2 rounded" for="q_@(questionId)_C">
+                                    <strong>C.</strong> @optionC
+                                </label>
+                            </div>
+                            <div class="form-check mb-2 option-item" onclick="selectOption(@questionId, 'D')">
+                                <input class="form-check-input" type="radio" name="q_@questionId" id="q_@(questionId)_D" value="D">
+                                <label class="form-check-label w-100 p-2 rounded" for="q_@(questionId)_D">
+                                    <strong>D.</strong> @optionD
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                qNum++;
+            }
+            <div class="d-flex justify-content-between mt-4 mb-5">
+                <a asp-action="Exams" class="btn btn-secondary btn-lg" onclick="return confirm('Are you sure you want to leave? Your answers will not be saved.')">
+                    <i class="bi bi-x-circle"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-success btn-lg" onclick="return confirmSubmit()">
+                    <i class="bi bi-check-circle"></i> Submit Exam
+                </button>
+            </div>
+        </form>
+    }
+</div>
+<style>
+    .option-item {
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+        .option-item:hover {
+            background-color: #e9ecef;
+            border-radius: 8px;
+        }
+        .option-item label {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+    .form-check-input:checked + label {
+        background-color: #0d6efd !important;
+        color: white;
+    }
+    .question-card {
+        transition: all 0.3s ease;
+    }
+        .question-card.answered {
+            border-left: 4px solid #28a745 !important;
+        }
+    #timer {
+        animation: pulse 1s infinite;
+    }
+    @@keyframes pulse {
+        0%, 100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.7;
+        }
+    }
+</style>
+@section Scripts {
+    <script>
+        var answers = {};
+        var timeLeft = @(exam != null ? (exam["durationInMinutes"]?.Value<int>() ?? exam["DurationInMinutes"]?.Value<int>() ?? 60) : 60) * 60;
+        var timerInterval;
+        function selectOption(questionId, option) {
+            document.getElementById('q_' + questionId + '_' + option).checked = true;
+            answers[questionId] = option;
+            updateAnswersJson();
+            var card = document.querySelector('[data-question-id="' + questionId + '"]');
+            if (card) {
+                card.classList.add('answered');
+            }
+        }
+        function updateAnswersJson() {
+            var answerArray = [];
+            for (var qId in answers) {
+                answerArray.push({
+                    QuestionId: parseInt(qId),
+                    SelectedOption: answers[qId]
+                });
+            }
+            document.getElementById('answersJson').value = JSON.stringify(answerArray);
+        }
+        function confirmSubmit() {
+            var totalQuestions = document.querySelectorAll('.question-card').length;
+            var answeredCount = Object.keys(answers).length;
+            if (answeredCount < totalQuestions) {
+                return confirm('You have answered ' + answeredCount + ' out of ' + totalQuestions + ' questions. Are you sure you want to submit?');
+            }
+            return confirm('Are you sure you want to submit your exam?');
+        }
+        function updateTimer() {
+            var minutes = Math.floor(timeLeft / 60);
+            var seconds = timeLeft % 60;
+            document.getElementById('timerDisplay').textContent =
+                (minutes < 10 ? '0' : '') + minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+            if (timeLeft <= 60) {
+                document.getElementById('timer').style.color = 'red';
+            }
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                alert('Time is up! Your exam will be submitted automatically.');
+                document.getElementById('examForm').submit();
+            }
+            timeLeft--;
+        }
+        timerInterval = setInterval(updateTimer, 1000);
+        updateTimer();
+        window.onbeforeunload = function() {
+            return "Are you sure you want to leave? Your answers may not be saved.";
+        };
+        document.getElementById('examForm').onsubmit = function() {
+            window.onbeforeunload = null;
+        };
+    </script>
+}

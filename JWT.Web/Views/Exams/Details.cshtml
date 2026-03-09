@@ -1,0 +1,100 @@
+@model JWT.Web.Controllers.ExamDetailsViewModel
+@{
+    ViewData["Title"] = Model?.Exam?.Title ?? "Exam Details";
+}
+<div class="container mt-4">
+    @if (Model?.Exam != null)
+    {
+        <h1>@Model.Exam.Title</h1>
+        <p class="text-muted">@Model.Exam.Description</p>
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">Exam Information</div>
+                    <div class="card-body">
+                        <table class="table">
+                            <tbody>
+                                <tr>
+                                    <th>Total Questions</th>
+                                    <td>@Model.Exam.TotalQuestions</td>
+                                </tr>
+                                <tr>
+                                    <th>Total Marks</th>
+                                    <td>@Model.Exam.TotalMarks</td>
+                                </tr>
+                                <tr>
+                                    <th>Passing Marks</th>
+                                    <td>@Model.Exam.PassingMarks</td>
+                                </tr>
+                                <tr>
+                                    <th>Duration</th>
+                                    <td>@Model.Exam.DurationInMinutes minutes</td>
+                                </tr>
+                                <tr>
+                                    <th>Start Time</th>
+                                    <td>@Model.Exam.StartTime.ToString("MMM dd, yyyy hh:mm tt")</td>
+                                </tr>
+                                <tr>
+                                    <th>End Time</th>
+                                    <td>@Model.Exam.EndTime.ToString("MMM dd, yyyy hh:mm tt")</td>
+                                </tr>
+                                <tr>
+                                    <th>Created</th>
+                                    <td>@Model.Exam.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                </tr>
+                                <tr>
+                                    <th>Pass Percentage</th>
+                                    <td>@string.Format("{0:F1}%", (double)Model.Exam.PassingMarks / Model.Exam.TotalMarks * 100)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-success text-white">Actions</div>
+                    <div class="card-body">
+                        @if (Model.CurrentUser?.IsStudent == true)
+                        {
+                            <div class="alert alert-info mb-3">
+                                You can submit your exam result below
+                            </div>
+                            <form method="post" asp-controller="Exams" asp-action="SubmitResult">
+                                <input type="hidden" asp-for="Submission.ExamId" value="@Model.Exam.Id" />
+                                <div class="form-group mb-3">
+                                    <label asp-for="Submission.ObtainedMarks" class="form-label">Marks Obtained</label>
+                                    <input asp-for="Submission.ObtainedMarks" type="number" class="form-control" min="0" max="@Model.Exam.TotalMarks" required />
+                                    <small class="text-muted">Max: @Model.Exam.TotalMarks</small>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100">Submit Result</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <div class="d-grid gap-2">
+                                <a asp-controller="Exams" asp-action="Index" class="btn btn-primary">All Exams</a>
+                                @if (Model.CurrentUser?.IsAdmin == true)
+                                {
+                                    <a asp-controller="Exams" asp-action="Edit" asp-route-id="@Model.Exam.Id" class="btn btn-warning">Edit Exam</a>
+                                    <a asp-controller="Exams" asp-action="ExamResults" asp-route-examId="@Model.Exam.Id" class="btn btn-info">View Results</a>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">
+            Exam not found.
+        </div>
+    }
+</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

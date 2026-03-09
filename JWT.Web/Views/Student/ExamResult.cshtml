@@ -1,0 +1,152 @@
+@using Newtonsoft.Json.Linq
+@{
+    ViewData["Title"] = "Exam Result";
+    var currentUser = ViewBag.CurrentUser as JWT.Web.Models.CurrentUser;
+    var result = ViewBag.Result as JObject;
+}
+<div class="container mt-4">
+    @if (result == null)
+    {
+        <div class="alert alert-danger">Unable to load result. Please try again.</div>
+        <a asp-action="Results" class="btn btn-secondary">View All Results</a>
+    }
+    else
+    {
+        var totalQuestions = result["totalQuestions"]?.Value<int>() ?? result["TotalQuestions"]?.Value<int>() ?? 0;
+        var correctAnswers = result["correctAnswers"]?.Value<int>() ?? result["CorrectAnswers"]?.Value<int>() ?? 0;
+        var wrongAnswers = result["wrongAnswers"]?.Value<int>() ?? result["WrongAnswers"]?.Value<int>() ?? 0;
+        var unanswered = result["unanswered"]?.Value<int>() ?? result["Unanswered"]?.Value<int>() ?? 0;
+        var totalMarks = result["totalMarks"]?.Value<int>() ?? result["TotalMarks"]?.Value<int>() ?? 0;
+        var obtainedMarks = result["obtainedMarks"]?.Value<int>() ?? result["ObtainedMarks"]?.Value<int>() ?? 0;
+        var percentage = result["percentage"]?.Value<decimal>() ?? result["Percentage"]?.Value<decimal>() ?? 0;
+        var isPassed = result["isPassed"]?.Value<bool>() ?? result["IsPassed"]?.Value<bool>() ?? false;
+        var grade = result["grade"]?.ToString() ?? result["Grade"]?.ToString() ?? "N/A";
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card border-0 shadow-lg">
+                    <div class="card-header text-center py-4 @(isPassed ? "bg-success" : "bg-danger") text-white">
+                        <h2 class="mb-0">
+                            <i class="bi @(isPassed ? "bi-trophy" : "bi-x-circle") me-2"></i>
+                            @(isPassed ? "Congratulations! You Passed!" : "Sorry! You Did Not Pass")
+                        </h2>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <div class="score-circle mx-auto @(isPassed ? "passed" : "failed")">
+                                <div class="score-inner">
+                                    <span class="score-percentage">@percentage%</span>
+                                    <span class="score-grade">Grade: @grade</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <div class="stat-card bg-light p-3 rounded text-center">
+                                    <i class="bi bi-list-ol text-primary fs-2"></i>
+                                    <h5 class="mt-2 mb-0">Total Questions</h5>
+                                    <h3 class="text-primary">@totalQuestions</h3>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="stat-card bg-light p-3 rounded text-center">
+                                    <i class="bi bi-trophy text-warning fs-2"></i>
+                                    <h5 class="mt-2 mb-0">Score</h5>
+                                    <h3 class="text-warning">@obtainedMarks / @totalMarks</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <div class="stat-card bg-success bg-opacity-10 p-3 rounded text-center">
+                                    <i class="bi bi-check-circle text-success fs-3"></i>
+                                    <h6 class="mt-2 mb-0">Correct</h6>
+                                    <h4 class="text-success mb-0">@correctAnswers</h4>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-card bg-danger bg-opacity-10 p-3 rounded text-center">
+                                    <i class="bi bi-x-circle text-danger fs-3"></i>
+                                    <h6 class="mt-2 mb-0">Wrong</h6>
+                                    <h4 class="text-danger mb-0">@wrongAnswers</h4>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-card bg-secondary bg-opacity-10 p-3 rounded text-center">
+                                    <i class="bi bi-dash-circle text-secondary fs-3"></i>
+                                    <h6 class="mt-2 mb-0">Skipped</h6>
+                                    <h4 class="text-secondary mb-0">@unanswered</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <h6 class="mb-2">Score Breakdown</h6>
+                            <div class="progress" style="height: 25px;">
+                                @if (totalQuestions > 0)
+                                {
+                                    var correctPercent = (decimal)correctAnswers / totalQuestions * 100;
+                                    var wrongPercent = (decimal)wrongAnswers / totalQuestions * 100;
+                                    var skippedPercent = (decimal)unanswered / totalQuestions * 100;
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: @correctPercent%">@correctAnswers correct</div>
+                                    <div class="progress-bar bg-danger" role="progressbar" style="width: @wrongPercent%">@wrongAnswers wrong</div>
+                                    <div class="progress-bar bg-secondary" role="progressbar" style="width: @skippedPercent%">@unanswered skipped</div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white text-center py-3">
+                        <a asp-action="Results" class="btn btn-primary btn-lg me-2">
+                            <i class="bi bi-list-ul"></i> View All Results
+                        </a>
+                        <a asp-action="Dashboard" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-house"></i> Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<style>
+    .score-circle {
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+        .score-circle.passed {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.3);
+        }
+        .score-circle.failed {
+            background: linear-gradient(135deg, #dc3545, #e74c3c);
+            box-shadow: 0 10px 30px rgba(220, 53, 69, 0.3);
+        }
+    .score-inner {
+        background: white;
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+    .score-percentage {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #333;
+    }
+    .score-grade {
+        font-size: 1rem;
+        color: #666;
+    }
+    .stat-card {
+        transition: transform 0.2s ease;
+    }
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+</style>
